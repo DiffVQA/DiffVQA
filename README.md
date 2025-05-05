@@ -1,4 +1,4 @@
-## Hi there 👋
+## DiffVQA: Video Quality Assessment Using Diffusion Feature Extractor.
 
 <!--
 **DiffVQA/DiffVQA** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
