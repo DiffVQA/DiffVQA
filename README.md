@@ -1,4 +1,9 @@
-## DiffVQA: Video Quality Assessment Using Diffusion Feature Extractor.
+## DiffVQA: Video Quality Assessment Using Diffusion Feature Extractor
+Official repository for DiffVQA: Video Quality Assessment Using Diffusion Feature Extractor
+
+## Updates
+- May 2025: ✨ The repository has been built. 
+
 
 <!--
 **DiffVQA/DiffVQA** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
