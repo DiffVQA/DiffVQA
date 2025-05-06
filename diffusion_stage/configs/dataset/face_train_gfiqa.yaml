@@ -1,0 +1,28 @@
+dataset:
+  # target: dataset.codeformer.CodeformerDataset
+  target: dataset.iqa.IQADataset
+  params:
+    # Path to the file list.
+    file_list: ../../all_dataset/gfiqa_dataset/final_dataset/train/train_with_caption_llava_latest.json
+    # file_list: ../all_dataset/ALL/train.json
+    # label_list: /work/u5711802/Research/DiffBIR/image_dataset/label.json
+    out_size: 512
+    crop_type: none
+    use_hflip: False
+    
+    blur_kernel_size: 41
+    kernel_list: ['iso', 'aniso']
+    kernel_prob: [0.5, 0.5]
+    blur_sigma: [0.1, 10]
+    downsample_range: [0.8, 8]
+    noise_range: [0, 20]
+    jpeg_range: [60, 100]
+
+data_loader:
+  batch_size: 4 #TODO: default value is 16
+  shuffle: true
+  num_workers: 0 #TODO: default value is 16
+  drop_last: true
+
+batch_transform:
+  target: dataset.batch_transform.IdentityBatchTransform
