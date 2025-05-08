@@ -146,3 +146,17 @@ To run inference on the demo videos, use the following command:
 ```
 python inference.py --video_folder demo_videos --output_csv_name output
 ```
+
+## Reference
+If you find this work useful, please consider citing us!
+```python
+@misc{chen2025diffvqavideoqualityassessment,
+      title={DiffVQA: Video Quality Assessment Using Diffusion Feature Extractor}, 
+      author={Wei-Ting Chen and Yu-Jiet Vong and Yi-Tsung Lee and Sy-Yen Kuo and Qiang Gao and Sizhuo Ma and Jian Wang},
+      year={2025},
+      eprint={2505.03261},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2505.03261}, 
+}
+```
