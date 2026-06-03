@@ -147,6 +147,10 @@ To run inference on the demo videos, use the following command:
 python inference.py --video_folder demo_videos --output_csv_name output
 ```
 
+## Acknowledgement
+
+This repository is built based on [VideoMamba](https://github.com/OpenGVLab/VideoMamba).
+
 ## Reference
 If you find this work useful, please consider citing us!
 ```python
