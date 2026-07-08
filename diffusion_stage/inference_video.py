@@ -248,7 +248,12 @@ def main() -> None:
     
     pbar = tqdm(zip(img_list, label_list, caption_list))
     for (file_path, score, caption) in pbar:
-        lq = Image.open(file_path)        
+        image_name = file_path.split('/')[-1][:-4]
+        save_path = os.path.join(save_dir, image_name + '.npz')
+        if args.skip_if_exist and os.path.exists(save_path):
+            pbar.set_description(f"Skip (exists): {image_name}")
+            continue
+        lq = Image.open(file_path)
         all_pred_latent_np, all_input_latent_np, all_final_input_unet, all_final_output_unet = [], [], [], []
         all_cropped_np = []
         for i in range(args.crop_number):   
@@ -315,8 +320,6 @@ def main() -> None:
         for i, arr in enumerate(all_cropped_np):
             data[f"cropped_{str(i).zfill(3)}"] = arr
                
-        image_name = file_path.split('/')[-1][:-4]
-        save_path = os.path.join(save_dir, image_name+'.npz')
         np.savez(save_path, **data)
         
 if __name__ == "__main__":

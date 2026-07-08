@@ -23,15 +23,15 @@ def train(model, train_loader, criterion, optimizer, config):
         # img = batch['Image']
         img, cropped_image = batch['Image'], batch['Cropped_im']
         outputs, _, _ = model(all_content_feat, all_degradation_feat, image=img, cropped_image=cropped_image)
-        
+
         target = batch['Score'].cuda()
         target = target.to(outputs.dtype)
 
         loss = criterion(outputs.squeeze(), target)
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)  
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
-          
+
         pred_list = np.append(pred_list, outputs.detach().cpu().squeeze())
         gt_list = np.append(gt_list, target.cpu().squeeze())
 

@@ -143,7 +143,8 @@ def parse_args() -> Namespace:
     parser.add_argument("--crop", action="store_true", help="Use cropping for degradation feature extraction")
     parser.add_argument("--lsvq", action="store_true")
     parser.add_argument("--output_root", type=str, default="output_diffusion_features", help="Folder to save extracted diffusion features")
-    
+    parser.add_argument("--skip_if_exist", action="store_true", help="Skip videos already scored in the output CSV (resume run)")
+
     return parser.parse_args()
 
 def check_device(device):
@@ -339,8 +340,20 @@ def main() -> None:
     model_checkpoint = checkpoint['model_state_dict']
     vqa_model.load_state_dict(model_checkpoint, strict=False)
 
+    csv_save_path = args.output_csv_name + '.csv'
     results = []
+    done_filenames = set()
+    if args.skip_if_exist and os.path.exists(csv_save_path):
+        prev_df = pd.read_csv(csv_save_path)
+        results = prev_df.to_dict('records')
+        done_filenames = set(prev_df['Filename'].astype(str))
+        print(f"Resuming: {len(done_filenames)} videos already scored in {csv_save_path}")
+
     for video_path in video_list:
+        fname = os.path.basename(video_path)
+        if args.skip_if_exist and fname in done_filenames:
+            print(f"Skip (already scored): {fname}")
+            continue
         print(f"Processing video: {video_path}")
         frame_list, caption_list = generate_frame(video_path)
         if len(frame_list) == 0:
@@ -383,12 +396,14 @@ def main() -> None:
             all_pred_score.append(pred_score_idx.item())
 
         video_score = np.mean(all_pred_score)
-        fname = os.path.basename(video_path)
         print(f"Video {fname} score: {video_score}")
         results.append({'Filename': fname, 'Score': video_score})
 
+        # Persist incrementally so a resumed run (--skip_if_exist) keeps finished videos
+        if args.skip_if_exist:
+            pd.DataFrame(results).to_csv(csv_save_path, index=False)
+
     results_df = pd.DataFrame(results)
-    csv_save_path = args.output_csv_name + '.csv'
     results_df.to_csv(csv_save_path, index=False)
     print(f"Results saved to {csv_save_path}")
 

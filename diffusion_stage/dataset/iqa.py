@@ -286,12 +286,14 @@ class IQADataset(data.Dataset):
         # TODO 0316: add cropping
         
         if not 'vqa' in self.file_list:
-            try:
-                img_gt = self.random_crop(img_gt)
-            
-            except:
-                img_gt = cv2.resize(img_gt, (512, 512))
-                img_gt = self.random_crop(img_gt)
+            h, w = img_gt.shape[:2]
+            # Only random-crop when the image is strictly larger than out_size;
+            # otherwise just resize to out_size (avoids random_crop on >=out_size
+            # images, which would otherwise crash on randint(0, 0)).
+            if h > self.out_size and w > self.out_size:
+                img_gt = self.random_crop(img_gt, crop_size=self.out_size)
+            else:
+                img_gt = cv2.resize(img_gt, (self.out_size, self.out_size))
         
         else: 
             if self.crop_type == 'center':

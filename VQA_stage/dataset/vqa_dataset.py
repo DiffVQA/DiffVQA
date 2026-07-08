@@ -35,7 +35,9 @@ class VQADataset(Dataset):
         self.feat_degradation_root = os.path.join(feat_root, 'feat_degradation')
 
         self.label_root = os.path.join(label_root, mode+'.json')
-        self.image_root = os.path.join('/'.join(feat_root.split('/')[:-1]), 'frames')
+        # frames live alongside the merged/ feature dir (one level up from feat_root).
+        # os.path.dirname handles a trailing slash on feat_root correctly.
+        self.image_root = os.path.join(os.path.dirname(os.path.normpath(feat_root)), 'frames')
                 
         with open(self.label_root, 'r') as file:
             label_file = json.load(file)
@@ -89,13 +91,18 @@ class VQADataset(Dataset):
         target = 0.01*target if target > 1 else target # some labels are between 0~100, while the others are between 0~1
         final_im = video_name # placeholder
 
+        # Feature npz files are named with ".0" stripped (split('.')[0]), but the frame
+        # image files keep the full stem (e.g. "..._t_20.0_000.jpg"), so look frames up
+        # by the label name with only the file extension removed.
+        frame_name = self.file_list[idx].rsplit('.', 1)[0]
+
         ext_list = ['jpg', 'png', 'PNG', 'bmp', 'BMP']
         num_frames = 15
         all_im_path = []
-        
-        for ext in ext_list:     
+
+        for ext in ext_list:
             for frame_id in range(num_frames):
-                test_path = os.path.join(self.image_root, video_name + '_{}.'.format(str(frame_id).zfill(3)) + ext)
+                test_path = os.path.join(self.image_root, frame_name + '_{}.'.format(str(frame_id).zfill(3)) + ext)
                 if os.path.isfile(test_path):
                     all_im_path.append(test_path)
             

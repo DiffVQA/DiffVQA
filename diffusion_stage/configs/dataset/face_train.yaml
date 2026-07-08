@@ -4,10 +4,10 @@ dataset:
   params:
     # Path to the file list.
     # file_list: 'ffhq_dataset_resized/train.list'
-    file_list: ../all_dataset/ALL/train_with_caption.json
+    file_list: ../demo_dataset/ALL/train_with_caption.json
     # file_list: '/home/ubuntu/jimmyiqa4/general_dataset/LIVE/iqa_dataset/train.json'
     # label_list: /work/u5711802/Research/DiffBIR/image_dataset/label.json
-    out_size: 512
+    out_size: 384
     crop_type: none
     use_hflip: False
     
@@ -20,9 +20,9 @@ dataset:
     jpeg_range: [60, 100]
 
 data_loader:
-  batch_size: 4 #TODO: default value is 16
+  batch_size: 8 # per-GPU batch; 8 GPUs x 8 = total batch 64
   shuffle: true
-  num_workers: 0 #TODO: default value is 16
+  num_workers: 8 # per-GPU dataloader workers
   drop_last: true
 
 batch_transform:

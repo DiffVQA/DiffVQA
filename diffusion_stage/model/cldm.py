@@ -305,6 +305,7 @@ class ControlLDM(LatentDiffusion):
         self.sd_locked = sd_locked
         self.only_mid_control = only_mid_control
         self.learning_rate = learning_rate
+        self.iqa = iqa
         self.control_scales = [1.0] * 13
 
         self.cond_encoder = nn.Sequential(OrderedDict([

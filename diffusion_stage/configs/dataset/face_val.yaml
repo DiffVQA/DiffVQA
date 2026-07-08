@@ -5,9 +5,9 @@ dataset:
     # Path to the file list.
     # file_list: ffhq_dataset_resized/val.list
     # file_list: '/home/ubuntu/jimmyiqa4/general_dataset/LIVE/iqa_dataset/val.json'
-    file_list: ../all_dataset/gfiqa_dataset/final_dataset/val/val_with_caption_llava_latest.json
+    file_list: ../demo_dataset/ALL/val_with_caption.json
     # label_list: /work/u5711802/Research/DiffBIR/image_dataset/label.json
-    out_size: 512
+    out_size: 384
     crop_type: none
     use_hflip: False
     
