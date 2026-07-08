@@ -78,6 +78,23 @@ Download all of the above weights with:
 sh download_weight.sh
 ```
 
+## Train Diffusion Feature Extractor
+
+Instead of downloading the pretrained `general.ckpt`, you can train the Diffusion
+Feature Extractor yourself. Everything needed — code, configs, data download script,
+and a step-by-step guide — is under [`finetune_diffusion/`](finetune_diffusion/):
+
+```
+cd finetune_diffusion
+bash download_data.sh    # download weights & training data from Google Drive
+
+cd diffusion_stage
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 python train.py --config configs/train_cldm_full.yaml
+```
+
+See [`finetune_diffusion/README.md`](finetune_diffusion/README.md) for details
+(required files, directory layout, data format, and environment setup).
+
 ## Download Dataset
 LIVE-VQC: [Official Cite](https://live.ece.utexas.edu/research/LIVEVQC/)\
 KoNViD-1k : [Official Cite](https://database.mmsp-kn.de/konvid-1k-database.html)
@@ -163,4 +180,53 @@ If you find this work useful, please consider citing us!
       primaryClass={cs.CV},
       url={https://arxiv.org/abs/2505.03261}, 
 }
+```
+
+---
+```
+cd diffusion_stage
+python inference_video.py --frame_path ../demo_dataset/LIVE-VQC/frames --output_root ../demo_dataset/LIVE-VQC
+
+CUDA_VISIBLE_DEVICES=0 python inference_video.py --frame_path ../demo_dataset/LIVE-VQC/frames --output_root ../demo_dataset/LIVE-VQC --crop --crop_number 20
+
+cd demo_dataset/LIVE-VQC 
+python merge.py
+
+cd VQA_stage
+python main.py --feat_root ../demo_dataset/LIVE-VQC/merged --label_root ../demo_dataset/LIVE-VQC/label/ --output_root live
+
+python main.py --feat_root ../demo_dataset/LIVE-VQC/merged --label_root ../demo_dataset/LIVE-VQC/label/ --output_root live --test_only pretrained_weight/live.pth
+
+```
+
+```
+cd diffusion_stage
+CUDA_VISIBLE_DEVICES=1 python inference_video.py --frame_path ../demo_dataset/konvid-1k/frames --output_root ../demo_dataset/konvid-1k
+
+
+CUDA_VISIBLE_DEVICES=1 python inference_video.py --frame_path ../demo_dataset/konvid-1k/frames --output_root ../demo_dataset/konvid-1k --crop --crop_number 20 --start 0 --end 9000
+
+CUDA_VISIBLE_DEVICES=0 python inference_video.py --frame_path ../demo_dataset/konvid-1k/frames --output_root ../demo_dataset/konvid-1k --crop --crop_number 20 --start 9000 --end 12000
+
+CUDA_VISIBLE_DEVICES=1 python inference_video.py --frame_path ../demo_dataset/konvid-1k/frames --output_root ../demo_dataset/konvid-1k --crop --crop_number 20 --start 12000 --end 18000
+
+cd demo_dataset/konvid-1k
+python merge.py
+
+cd VQA_stage
+python main.py \
+    --feat_root ../demo_dataset/konvid-1k/merged \
+    --label_root ../demo_dataset/konvid-1k/label/ \
+    --output_root konvid
+
+python main.py \
+    --feat_root ../demo_dataset/konvid-1k/merged \
+    --label_root ../demo_dataset/konvid-1k/label/ \
+    --output_root konvid \
+    --test_only experiments/konvid/best.pth
+```
+
+```
+cd /mnt/NAS/home/tommylee/DiffVQA/diffusion_stage
+python train.py --config configs/train_cldm_full.yaml
 ```

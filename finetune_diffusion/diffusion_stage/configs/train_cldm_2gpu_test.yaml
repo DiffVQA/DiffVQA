@@ -1,0 +1,38 @@
+data:
+  target: dataset.data_module.BIRDataModule
+  params:
+    # Path to training set configuration file.
+    train_config: configs/dataset/face_train.yaml
+    # Path to validation set configuration file.
+    val_config: configs/dataset/face_val.yaml
+
+model:
+  # You can set learning rate in the following configuration file.
+  config: configs/model/cldm_full.yaml
+  # Path to the checkpoints or weights you want to resume. At the begining,
+  # this should be set to the initial weights created by scripts/make_stage2_init_weight.py.
+  resume: weights/init.ckpt
+  resume_iqa:
+
+lightning:
+  seed: 231
+
+  trainer:
+    # 2-GPU DDP TEST: confirm multi-GPU training chain runs on this machine.
+    accelerator: gpu
+    strategy: ddp
+    precision: 32
+    gpus: [0, 1]
+    default_root_dir: 'exp_test_2gpu'
+    # Only a handful of steps to confirm DDP works; not a real run.
+    # 20 steps so the every_n_train_steps=20 checkpoint also fires (verifies ckpt saving).
+    max_steps: 21
+    log_every_n_steps: 5
+    accumulate_grad_batches: 1
+
+  callbacks:
+    - target: model.callbacks.ModelCheckpoint
+      params:
+        every_n_train_steps: 20
+        save_top_k: -1
+        filename: "{step}"
